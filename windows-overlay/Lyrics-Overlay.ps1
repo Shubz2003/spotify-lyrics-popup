@@ -75,12 +75,15 @@ $xaml = @'
           <TextBlock x:Name="BtnMore" Padding="6,2" Margin="1,0" Background="#14FFFFFF" Foreground="#CCFFFFFF" FontSize="11" Cursor="Hand" ToolTip="More solid"/>
           <TextBlock x:Name="BtnClose" Padding="6,2" Margin="1,0" Background="#14FFFFFF" Foreground="#CCFFFFFF" FontSize="11" Cursor="Hand" ToolTip="Close (click the tray icon to bring it back)"/>
         </StackPanel>
-        <TextBlock x:Name="Title" Foreground="#A0FFFFFF" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="Title" Foreground="#E0FFFFFF" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+          <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="4" Color="#000000" Opacity="1"/></TextBlock.Effect>
+        </TextBlock>
       </DockPanel>
       <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="12,0,12,12">
-        <TextBlock x:Name="Prev" Foreground="#60FFFFFF" FontSize="12" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <StackPanel.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="4" Color="#000000" Opacity="1"/></StackPanel.Effect>
+        <TextBlock x:Name="Prev" Foreground="#B0FFFFFF" FontSize="12" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
         <TextBlock x:Name="Cur" Foreground="#FFFFFFFF" FontSize="17" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4"/>
-        <TextBlock x:Name="Next" Foreground="#60FFFFFF" FontSize="12" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="Next" Foreground="#B0FFFFFF" FontSize="12" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
       </StackPanel>
       <Border x:Name="Grip" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="18" Height="18" Background="Transparent" Cursor="SizeNWSE" Opacity="0">
         <Path Data="M14,4 L4,14 M14,9 L9,14" Stroke="#99FFFFFF" StrokeThickness="1.5"/>
@@ -100,8 +103,8 @@ $uiBtnMore.Text = $Sym.Full
 $uiBtnClose.Text = $Sym.Cross
 
 $work = [System.Windows.SystemParameters]::WorkArea
-$win.Width = [Math]::Max(220, [double]$Cfg.w)
-$win.Height = [Math]::Max(90, [double]$Cfg.h)
+$win.Width = [Math]::Max(220.0, [double]$Cfg.w)
+$win.Height = [Math]::Max(90.0, [double]$Cfg.h)
 $vx = [System.Windows.SystemParameters]::VirtualScreenLeft; $vy = [System.Windows.SystemParameters]::VirtualScreenTop
 $vw = [System.Windows.SystemParameters]::VirtualScreenWidth; $vh = [System.Windows.SystemParameters]::VirtualScreenHeight
 $onScreen = ($null -ne $Cfg.x) -and ($null -ne $Cfg.y) -and ($Cfg.x -gt $vx - $win.Width + 80) -and ($Cfg.x -lt $vx + $vw - 80) -and ($Cfg.y -gt $vy) -and ($Cfg.y -lt $vy + $vh - 40)
@@ -109,7 +112,7 @@ if ($onScreen) { $win.Left = [double]$Cfg.x; $win.Top = [double]$Cfg.y }
 else { $win.Left = $work.Left + ($work.Width - $win.Width) / 2; $win.Top = $work.Bottom - $win.Height - 24 }
 
 function Apply-Look {
-  $alpha = [byte][Math]::Round(255 * [Math]::Min(1, [Math]::Max(0.1, [double]$Cfg.opacity)))
+  $alpha = [byte][Math]::Round(255 * [Math]::Min(1.0, [Math]::Max(0.1, [double]$Cfg.opacity)))
   $uiCard.Background = New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.Color]::FromArgb($alpha, 18, 18, 18))
   $f = [double]$Cfg.font
   $uiTitle.FontSize = $f * 0.75
@@ -151,8 +154,8 @@ $uiGrip.Add_MouseLeftButtonDown({ param($sender, $e) $e.Handled = $true; $script
 $uiGrip.Add_MouseMove({
   if ($script:resizing) {
     $pt = [System.Windows.Input.Mouse]::GetPosition($win)
-    $win.Width = [Math]::Max(220, $pt.X + 9)
-    $win.Height = [Math]::Max(90, $pt.Y + 9)
+    $win.Width = [Math]::Max(220.0, $pt.X + 9)
+    $win.Height = [Math]::Max(90.0, $pt.Y + 9)
   }
 })
 $uiGrip.Add_MouseLeftButtonUp({
@@ -169,8 +172,8 @@ function Bind-Button($element, [scriptblock]$action) {
 }
 Bind-Button $uiBtnFontMinus { $Cfg.font = [Math]::Max(9, $Cfg.font - 1); Apply-Look; Save-Settings }
 Bind-Button $uiBtnFontPlus  { $Cfg.font = [Math]::Min(44, $Cfg.font + 1); Apply-Look; Save-Settings }
-Bind-Button $uiBtnLess      { $Cfg.opacity = [Math]::Max(0.1, [Math]::Round($Cfg.opacity - 0.1, 2)); Apply-Look; Save-Settings }
-Bind-Button $uiBtnMore      { $Cfg.opacity = [Math]::Min(1, [Math]::Round($Cfg.opacity + 0.1, 2)); Apply-Look; Save-Settings }
+Bind-Button $uiBtnLess      { $Cfg.opacity = [Math]::Max(0.1, [Math]::Round([double]$Cfg.opacity - 0.1, 2)); Apply-Look; Save-Settings }
+Bind-Button $uiBtnMore      { $Cfg.opacity = [Math]::Min(1.0, [Math]::Round([double]$Cfg.opacity + 0.1, 2)); Apply-Look; Save-Settings }
 Bind-Button $uiBtnClose     { $script:dismissedAt = NowMs; $script:sig = '' }
 Bind-Button $uiPlayBtn      { Toggle-Playback }
 
@@ -476,6 +479,7 @@ function Render {
   if ($script:dismissedAt -gt 0 -and $shown -gt $script:dismissedAt) { $script:dismissedAt = 0 }
 
   if ($script:dismissedAt -gt 0 -or -not $enabled -or $video -or -not $now) {
+    Write-Log "card hidden: closedWithX=$($script:dismissedAt -gt 0) popupOff=$(-not $enabled) videoPlaying=$video nothingFromSpotify=$(-not $now) extensionConnected=$([bool]$extFresh)"
     if ($script:preview) { Show-Lines "Sample $($Sym.Dash) Spotify Lyrics" 'Drag me anywhere on screen' 'Resize me from the corner' 'Use A- A+ and the dots when you hover me' $false $false }
     else { Hide-Card }
     return
