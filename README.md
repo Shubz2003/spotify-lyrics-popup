@@ -1,111 +1,115 @@
 # Spotify Lyrics Popup
 
-Live, time-synced lyrics for whatever you're playing on **Spotify Web Player** — shown in a small floating card on any browser tab, or (optionally, Windows) as a transparent always-on-top card over **every app on your PC**.
+Live, time-synced lyrics for whatever you're playing on **Spotify** — in a transparent, always-on-top card that floats over **every app on your PC**.
 
-- Works with **Brave, Chrome, Edge** and other Chromium browsers
-- Synced lyrics from [LRCLIB](https://lrclib.net) — free, **no API key, no Spotify login**
-- Drag it anywhere, resize it, change text size and opacity
+- **One download, nothing else to set up** (Windows 10/11) — no Node.js, no browser extension, no API key, no Spotify login
+- Works with the **Spotify desktop app** *and* the **Spotify web player** (Brave, Chrome, Edge...)
+- Synced lyrics from [LRCLIB](https://lrclib.net)
+- Drag it anywhere, resize it, change text size and opacity — click-through everywhere else
 - Play / pause button on the card
-- Hides itself while a video with sound is playing in another tab
-- One click on **×** closes it everywhere; click the extension icon to bring it back
+- Starts with Windows (you can turn that off)
 
 > Not affiliated with or endorsed by Spotify. "Spotify" is a trademark of Spotify AB. Lyrics come from LRCLIB's community database.
 
+---
+
+## Install (Windows) — 3 steps
+
+1. Download **`Spotify-Lyrics-Overlay-Setup-<version>.exe`** from the **[latest release](https://github.com/Shubz2003/spotify-lyrics-popup/releases/latest)**.
+2. Run it. It installs for your user only (no admin rights) and starts right away.
+   > **Windows may show "Windows protected your PC"** because the installer isn't code-signed yet (that costs money). Click **More info → Run anyway**. The full source is in this repo if you'd like to check or build it yourself.
+3. Play a song in Spotify (desktop app or `open.spotify.com`). The lyrics card appears at the bottom-centre of your screen, over whatever app you're using. **That's it.**
+
+A small green dot appears in the system tray (the `^` arrow by the clock) — that's the app. It starts automatically with Windows.
+
+### Using the card
+
+| Do this | To |
+|---|---|
+| **Hover** the card | Show the controls |
+| **Drag** the card (anywhere on it) | Move it. Position is remembered |
+| Drag the **bottom-right corner** | Resize it |
+| **A−  A+** | Smaller / larger text |
+| **◔  ●** | More see-through / more solid |
+| Green **round button** | Play / pause (shows ▶ while paused) |
+| **✕** | Close the card (bring it back by clicking the tray icon) |
+
+Move the mouse away and clicks go straight through the card to the app underneath.
+
+### Tray menu (right-click the green dot)
+
+- **Show lyrics card** — bring the card back after closing it (left-click on the tray icon does the same)
+- **Show sample card** — a demo card so you can place and resize it when nothing is playing
+- **Lyrics timing** — shift lyrics earlier/later by 0.5 s or 1 s if they feel off
+- **Reset position, size and look**
+- **Start with Windows** — on by default
+- **Quit**
+
+To uninstall: *Settings → Apps → Installed apps → Spotify Lyrics Overlay*.
+
+---
+
 ## How it works
 
-```
-open.spotify.com tab ──(song + position)──▶ extension ──▶ lyrics card on every other tab
-                                                │
-                                                └──(localhost)──▶ optional Windows desktop overlay
-```
+Windows publishes what's playing (title, artist, play state, position) in its media controls — the same info behind the volume pop-up. Spotify's desktop app and Chromium browsers both publish to it. The app reads that, looks up synced lyrics on LRCLIB, and draws them. Nothing from Spotify's API is used, so there's no login.
 
-The extension reads the now-playing bar of the Spotify Web Player, looks up synced lyrics on LRCLIB, and shows them. The optional desktop app receives the same data from the extension over `127.0.0.1` and draws it on top of all your windows.
-
-**Requirement:** you must play music in the **Spotify Web Player** (`open.spotify.com`) in your browser. The Spotify desktop/mobile apps can't be read by a browser extension.
+Because it reads Windows' media controls, it shows lyrics for **whatever music is playing**. A browser reports the Spotify web player and e.g. YouTube the same way, so a music video on YouTube will also get lyrics if LRCLIB has a match (videos that the browser flags as video are ignored). For Spotify-only behaviour and video detection, add the optional extension below.
 
 ---
 
-## 1. Install the browser extension
+## Optional: browser extension
 
-1. Download this repo: click **Code → Download ZIP** and unzip it, or run
-   `git clone https://github.com/Shubz2003/spotify-lyrics-popup.git`
-2. Open your browser's extensions page:
-   - Brave: `brave://extensions`
-   - Chrome: `chrome://extensions`
-   - Edge: `edge://extensions`
-3. Turn on **Developer mode** (top-right).
-4. Click **Load unpacked** and select the **repo's root folder** (the one containing `manifest.json` — *not* the `overlay-app` folder).
-5. (Recommended) Pin it: click the puzzle-piece icon in the toolbar → pin **Spotify Lyrics Popup**.
+The extension is **not required** on Windows. Install it if you want any of these:
 
-### Use it
+- the card **inside browser pages** (this is also the way to use the project on **macOS / Linux**),
+- **exact** sync with the Spotify web player and **Spotify-only** detection,
+- the card **hiding itself while a video with sound plays** in a tab.
 
-1. Open **https://open.spotify.com**, sign in, play a song. Keep that tab open (it can be in the background).
-2. Switch to any other tab (reload it once if it was open before you installed the extension). A lyrics card appears in the bottom-right corner.
+1. Download this repo (**Code → Download ZIP**, unzip) or `git clone https://github.com/Shubz2003/spotify-lyrics-popup.git`.
+2. Open `brave://extensions` (Chrome: `chrome://extensions`, Edge: `edge://extensions`) and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the **repo's root folder** (the one with `manifest.json`).
+4. Pin it from the puzzle-piece menu. Click its icon for settings (on/off, timing, opacity) — opening the menu also brings back a card you closed with **×**.
 
-| Card control | What it does |
-|---|---|
-| Green round button | Play / pause |
-| Drag the top bar | Move the card |
-| **▾** | Compact view (current line only) |
-| **×** | Close everywhere until you click the extension icon again |
-
-Click the **extension icon** to open its menu: on/off switch, lyric timing offset (±3 s if lyrics run early/late), background opacity, and a reset-position button. Opening the menu also brings back a card you closed with ×.
+When the Windows app is running, the extension feeds it exact data and hides its own in-page card so you never see two. Without the Windows app, the extension shows its own card in the bottom-right of every page.
 
 ---
 
-## 2. (Optional, Windows) Desktop overlay — lyrics over every app
+## Troubleshooting
 
-A small [Electron](https://www.electronjs.org/) app draws a transparent, always-on-top lyrics card over everything on your screen (games in windowed mode, video calls, documents...). Mouse clicks pass through it except when you hover the card.
-
-**Requirements:** Windows 10/11 and [Node.js](https://nodejs.org) 18 or newer.
-
-```bat
-cd overlay-app
-npm install
-```
-
-Then start it by double-clicking **`overlay-app/start-overlay.vbs`** (no console window), or run `npm start`.
-
-A green dot appears in the system tray (the `^` arrow by the clock). Keep Spotify Web Player open in your browser; the card appears at the bottom-centre of your screen when a song plays.
-
-- **Hover the card** to drag it anywhere, resize it from the bottom-right corner, and use **A− / A+** (text size), **◔ / ●** (opacity), **✕** (close), and the play/pause button.
-- **Tray icon (right-click):** show a sample card to position it when nothing is playing, reset position/size, start with Windows, quit.
-- When the desktop overlay is running, the extension automatically hides its in-page card so you don't see two.
-- Position, size, text size and opacity are remembered.
-
-### Troubleshooting
-
-- **Nothing shows up on other tabs** — reload those tabs once after installing; make sure a song is actually playing in `open.spotify.com`; click the extension icon and read the status line at the top ("Detected: … Lyrics: ok").
-- **The card froze on the previous song** — the Spotify tab lost its connection to the extension (this happens if the extension was reloaded while the tab was open). Reload the Spotify tab. Recent versions re-attach automatically.
-- **"No lyrics found"** — the song isn't in LRCLIB's database (more common for very new or niche tracks).
-- **Lyrics are a bit early/late** — use the timing slider in the extension menu.
-- **Spotify page is blank** — try disabling the extension to check; Brave Shields can also break the Spotify player (lion icon → Shields down for open.spotify.com).
-- **`npm install` finished but the overlay won't start (Electron binary missing)** — run `node node_modules/electron/install.js` inside `overlay-app`. If it still produces no `node_modules/electron/dist/electron.exe`, delete `node_modules` and run `npm install` again.
-- **Card doesn't appear in a fullscreen game** — exclusive-fullscreen games draw over everything; use windowed or borderless mode.
-- **Port 38457 in use** — the desktop overlay listens on `127.0.0.1:38457`; quit whatever else uses it.
+- **Nothing appears** — make sure music is actually playing. Right-click the tray icon → **Show sample card** to check the app is alive. Check that Windows itself sees your player: playing media should appear in the volume pop-up (click the speaker icon).
+- **"No lyrics found"** — the song isn't in LRCLIB yet (more common for brand-new or niche tracks).
+- **Lyrics slightly early/late** — tray menu → **Lyrics timing**.
+- **Card hidden behind a game** — exclusive-fullscreen games draw over everything; use windowed/borderless mode.
+- **Card is somewhere weird** — tray menu → **Reset position, size and look**.
+- **Port 38457 in use** — the optional extension link listens on `127.0.0.1:38457`; the app still works without it.
+- **Extension card froze on the previous song** — reload the Spotify tab (the extension re-attaches by itself after reloads in recent versions).
 
 ## Privacy
 
 - No accounts, no analytics, no tracking.
-- The only network request the extension makes is to **lrclib.net**, sending the **song title, artist and duration** to look up lyrics. Results are cached locally in the extension's storage.
-- The desktop overlay only listens on `127.0.0.1` and only accepts data from the browser extension (requests from web pages are rejected).
-- The extension runs on all sites so it can show the card on any page; it only reads the now-playing bar on `open.spotify.com` and whether a `<video>` is playing on other pages (nothing else is read or sent anywhere).
+- The only network request is to **lrclib.net**, sending the **song title, artist and duration** to look up lyrics. Results are cached locally.
+- The app only listens on `127.0.0.1` and only accepts data from the browser extension (requests from web pages are rejected).
+- The extension runs on all sites to show its card; it only reads the now-playing bar on `open.spotify.com` and whether a `<video>` is playing elsewhere.
 
-## Project layout
+## Build from source
+
+```bat
+cd overlay-app
+npm install
+npm start          :: run it
+npm run dist       :: build dist\Spotify-Lyrics-Overlay-Setup-<version>.exe
+```
 
 ```
-manifest.json     Extension manifest (Manifest V3)
-spotify.js        Reads now-playing info from open.spotify.com
-background.js     Fetches lyrics (LRCLIB), shares state, talks to the desktop app
-overlay.js        The in-page lyrics card (Shadow DOM)
-video.js          Detects playing videos so the card can step aside
-popup.html/js     Extension menu
-overlay-app/      Optional Windows desktop overlay (Electron)
+overlay-app/        Windows app (Electron): main.js, smtc.js (Windows media controls), lyrics.js (LRCLIB), index.html (the card)
+manifest.json ...   Optional browser extension (Manifest V3): spotify.js, background.js, overlay.js, video.js, popup.*
 ```
+
+If `npm run dist` fails with *"Cannot create symbolic link"* on Windows, enable **Developer Mode** (Settings → System → For developers) or run the terminal as administrator once.
 
 ## Contributing
 
-Issues and pull requests are welcome. Spotify's web UI changes occasionally; if song detection breaks, the selectors in `spotify.js` (`data-testid` values) are the first place to look.
+Issues and pull requests are welcome.
 
 ## License
 
