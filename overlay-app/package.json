@@ -1,0 +1,9 @@
+{
+  "name": "spotify-lyrics-overlay",
+  "version": "1.0.0",
+  "description": "Transparent always-on-top lyrics overlay for Windows, fed by the Spotify Lyrics Popup browser extension.",
+  "main": "main.js",
+  "private": true,
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "^33.0.0" }
+}

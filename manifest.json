@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Spotify Lyrics Popup",
+  "version": "1.0.0",
+  "description": "Shows synced lyrics for what you're playing on Spotify Web Player in a small floating popup on any page.",
+  "permissions": [
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://lrclib.net/*",
+    "http://127.0.0.1:38457/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://open.spotify.com/*"
+      ],
+      "js": [
+        "spotify.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "https://open.spotify.com/*"
+      ],
+      "js": [
+        "overlay.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "https://open.spotify.com/*"
+      ],
+      "js": [
+        "video.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Spotify Lyrics Popup",
+    "default_popup": "popup.html"
+  }
+}
